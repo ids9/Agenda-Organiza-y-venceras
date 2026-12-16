@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3b5bdb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agenda">
+  <title>Agenda - Organiza y vencerás</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sticky">
+    <header class="top">
+      <div>
+        <h1>Agenda</h1>
+        <p class="tagline">Organiza y vencerás</p>
+        <p id="counter" class="counter"></p>
+      </div>
+      <div class="io">
+        <button id="btnExport" type="button" title="Exportar tareas a JSON">⤓ Exportar</button>
+        <button id="btnImport" type="button" title="Importar tareas desde JSON">⤒ Importar</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <!-- Calendario siempre visible -->
+    <section class="cal" aria-label="Calendario">
+      <div class="cal-head">
+        <button id="calPrev" class="cal-nav" aria-label="Mes anterior">‹</button>
+        <h2 id="calTitle"></h2>
+        <button id="calToday" class="cal-today">Hoy</button>
+        <button id="calNext" class="cal-nav" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-grid cal-weekdays" aria-hidden="true">
+        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div id="calDays" class="cal-grid" role="grid"></div>
+    </section>
+  </div>
+
+  <form id="addForm" class="add" autocomplete="off">
+    <input id="taskText" type="text" placeholder="Nueva tarea…" maxlength="200" required aria-label="Texto de la tarea">
+    <input id="taskDate" type="date" aria-label="Fecha (opcional)">
+    <button type="submit" aria-label="Añadir tarea">＋</button>
+  </form>
+
+  <nav class="filters" role="tablist">
+    <button data-filter="all" class="active" role="tab">Todas</button>
+    <button data-filter="pending" role="tab">Pendientes</button>
+    <button data-filter="done" role="tab">Hechas</button>
+  </nav>
+
+  <p id="dayFilter" class="day-filter" hidden>
+    <span id="dayFilterLabel"></span>
+    <button id="dayFilterClear" aria-label="Ver todos los días">✕ Ver todo</button>
+  </p>
+
+  <main>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden>No hay tareas aquí.</p>
+  </main>
+
+  <!-- Barra de acciones: aparece al seleccionar una o más tareas -->
+  <div id="toolbar" class="toolbar" hidden>
+    <div class="toolbar-row">
+      <span id="selCount" class="sel-count"></span>
+      <div class="colors" role="group" aria-label="Subrayar">
+        <button class="swatch" data-color="yellow" aria-label="Amarillo"></button>
+        <button class="swatch" data-color="green"  aria-label="Verde"></button>
+        <button class="swatch" data-color="blue"   aria-label="Azul"></button>
+        <button class="swatch" data-color="pink"   aria-label="Rosa"></button>
+        <button class="swatch" data-color="orange" aria-label="Naranja"></button>
+        <button class="swatch none" data-color="" aria-label="Sin subrayado">✕</button>
+      </div>
+    </div>
+    <div class="toolbar-row actions">
+      <button id="actDone">✓ Completar</button>
+      <button id="actEdit">✎ Editar</button>
+      <button id="actDelete" class="danger">🗑 Borrar</button>
+      <button id="actCancel" class="ghost">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Diálogo de importación -->
+  <dialog id="importDialog" class="dialog">
+    <div>
+      <h3>Importar tareas</h3>
+      <p id="importInfo"></p>
+      <div class="dialog-actions">
+        <button type="button" data-choice="merge" class="primary">Combinar</button>
+        <button type="button" data-choice="replace" class="danger">Reemplazar</button>
+        <button type="button" data-choice="cancel" class="ghost">Cancelar</button>
+      </div>
+      <p class="hint"><b>Combinar</b> añade las tareas del archivo y actualiza las que ya existen. <b>Reemplazar</b> borra las actuales.</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
