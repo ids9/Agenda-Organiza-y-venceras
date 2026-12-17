@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div class="sticky">
@@ -43,14 +43,16 @@
   </div>
 
   <form id="addForm" class="add" autocomplete="off">
-    <div class="add-row">
-      <input id="taskText" type="text" placeholder="Nueva tarea…" maxlength="200" required aria-label="Texto de la tarea">
-      <button type="submit" aria-label="Añadir tarea">＋</button>
+    <div class="add-fields">
+      <div class="add-row">
+        <input id="taskText" type="text" placeholder="Nueva tarea…" maxlength="200" required aria-label="Texto de la tarea">
+      </div>
+      <div class="add-row">
+        <input id="taskDate" type="date" aria-label="Fecha (opcional)">
+        <input id="taskTime" type="time" aria-label="Hora (opcional)">
+      </div>
     </div>
-    <div class="add-row">
-      <input id="taskDate" type="date" aria-label="Fecha (opcional)">
-      <input id="taskTime" type="time" aria-label="Hora (opcional)">
-    </div>
+    <button type="submit" aria-label="Añadir tarea">＋</button>
   </form>
 
   <nav class="filters" role="tablist">
@@ -106,6 +108,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
