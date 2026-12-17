@@ -121,20 +121,16 @@ button { font: inherit; cursor: pointer; }
 }
 .toast[hidden] { display: none; }
 
-.add {
-  display: grid; gap: 8px; margin: 16px 0 12px;
-  grid-template-columns: 1fr 1fr 48px;
-  grid-template-areas: "text text add" "date time add";
-}
+.add { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 12px; }
+.add-row { display: flex; gap: 8px; }
 .add input {
   border: 1px solid var(--border); background: var(--card); color: var(--text);
   border-radius: 10px; padding: 12px; font-size: 1rem; min-width: 0;
+  flex: 1; width: 100%; min-height: 48px;
+  -webkit-appearance: none; appearance: none;
 }
-#taskText { grid-area: text; }
-#taskDate { grid-area: date; }
-#taskTime { grid-area: time; }
 .add button {
-  grid-area: add; border: 0; border-radius: 10px; background: var(--accent);
+  flex: none; width: 48px; border: 0; border-radius: 10px; background: var(--accent);
   color: #fff; font-size: 1.4rem;
 }
 

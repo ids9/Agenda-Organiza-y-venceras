@@ -1,10 +1,10 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
-const CACHE = 'agenda-v6';
+const CACHE = 'agenda-v7';
 const FILES = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
+  './style.css?v=7',
+  './app.js?v=7',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
