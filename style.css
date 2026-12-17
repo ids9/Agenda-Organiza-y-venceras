@@ -121,15 +121,20 @@ button { font: inherit; cursor: pointer; }
 }
 .toast[hidden] { display: none; }
 
-.add { display: flex; gap: 8px; margin: 16px 0 12px; }
+.add {
+  display: grid; gap: 8px; margin: 16px 0 12px;
+  grid-template-columns: 1fr 1fr 48px;
+  grid-template-areas: "text text add" "date time add";
+}
 .add input {
   border: 1px solid var(--border); background: var(--card); color: var(--text);
   border-radius: 10px; padding: 12px; font-size: 1rem; min-width: 0;
 }
-#taskText { flex: 1; }
-#taskDate { width: 9.5rem; }
+#taskText { grid-area: text; }
+#taskDate { grid-area: date; }
+#taskTime { grid-area: time; }
 .add button {
-  width: 48px; border: 0; border-radius: 10px; background: var(--accent);
+  grid-area: add; border: 0; border-radius: 10px; background: var(--accent);
   color: #fff; font-size: 1.4rem;
 }
 
@@ -156,18 +161,27 @@ button { font: inherit; cursor: pointer; }
   display: grid; place-items: center; font-size: .9rem; padding: 0;
 }
 .task.done .check { background: var(--accent); border-color: var(--accent); }
-.task .body { flex: 1; min-width: 0; }
-.task .text { word-break: break-word; line-height: 1.5; padding: 1px 2px; border-radius: 3px; }
+.task .body { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.task .content { flex: 1; min-width: 0; }
+.task .time {
+  flex: none; font-weight: 700; font-size: .9rem; color: var(--accent-text, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+.task.done .time { color: var(--muted); }
+.task .text { word-break: break-word; line-height: 1.6; padding: 2px 4px; margin: 0 -4px; border-radius: 4px; }
 .task.done .text { text-decoration: line-through; color: var(--muted); }
 
-/* Subrayado estilo rotulador */
-.text.hl-yellow { background: linear-gradient(transparent 45%, var(--hl-yellow) 45%); }
-.text.hl-green  { background: linear-gradient(transparent 45%, var(--hl-green) 45%); }
-.text.hl-blue   { background: linear-gradient(transparent 45%, var(--hl-blue) 45%); }
-.text.hl-pink   { background: linear-gradient(transparent 45%, var(--hl-pink) 45%); }
-.text.hl-orange { background: linear-gradient(transparent 45%, var(--hl-orange) 45%); }
+/* Subrayado tipo rotulador: cubre el texto completo, línea a línea */
+.text.hl-yellow { background: var(--hl-yellow); }
+.text.hl-green  { background: var(--hl-green); }
+.text.hl-blue   { background: var(--hl-blue); }
+.text.hl-pink   { background: var(--hl-pink); }
+.text.hl-orange { background: var(--hl-orange); }
 .text { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
+.task.editing .body { display: block; }
+.edit-row { display: flex; gap: 6px; margin-top: 6px; }
+.edit-row .edit-input { flex: 1; min-width: 0; }
 .edit-input {
   width: 100%; font: inherit; color: var(--text); background: var(--bg);
   border: 1px solid var(--accent); border-radius: 6px; padding: 4px 6px;

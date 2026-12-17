@@ -2,7 +2,7 @@
 
 const STORAGE_KEY = 'agenda.tasks.v1';
 
-/** @type {{id:string,text:string,date:string,color:string,done:boolean,created:number}[]} */
+/** @type {{id:string,text:string,date:string,time:string,color:string,done:boolean,created:number}[]} */
 let tasks = load();
 let filter = 'all';
 let pickedDay = '';               // día elegido en el calendario ('' = todos)
@@ -26,6 +26,12 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function localISO(d) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+// Normaliza la hora a HH:MM (algunos navegadores dejan escribir "9:30" a mano)
+function normTime(v) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(v || '').trim());
+  if (!m || +m[1] > 23 || +m[2] > 59) return '';
+  return m[1].padStart(2, '0') + ':' + m[2];
 }
 function todayISO() { return localISO(new Date()); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -51,6 +57,13 @@ function visibleTasks() {
         if (!a.date) return 1;
         if (!b.date) return -1;
         return a.date < b.date ? -1 : 1;
+      }
+      // Mismo día: con hora primero (ascendente), después sin hora
+      const ta = normTime(a.time), tb = normTime(b.time);
+      if (ta !== tb) {
+        if (!ta) return 1;
+        if (!tb) return -1;
+        return ta < tb ? -1 : 1;
       }
       return a.created - b.created;
     });
@@ -81,10 +94,19 @@ function render() {
 
     const body = document.createElement('div');
     body.className = 'body';
+    if (normTime(t.time)) {
+      const time = document.createElement('span');
+      time.className = 'time';
+      time.textContent = normTime(t.time);
+      body.appendChild(time);
+    }
+    const content = document.createElement('div');
+    content.className = 'content';
     const span = document.createElement('span');
     span.className = 'text' + (t.color ? ' hl-' + t.color : '');
     span.textContent = t.text;
-    body.appendChild(span);
+    content.appendChild(span);
+    body.appendChild(content);
 
     li.append(check, body);
     listEl.appendChild(li);
@@ -162,9 +184,10 @@ $('#addForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const text = $('#taskText').value.trim();
   if (!text) return;
-  tasks.push({ id: uid(), text, date: $('#taskDate').value, color: '', done: false, created: Date.now() });
+  tasks.push({ id: uid(), text, date: $('#taskDate').value, time: normTime($('#taskTime').value), color: '', done: false, created: Date.now() });
   save();
   $('#taskText').value = '';
+  $('#taskTime').value = '';
   render();
 });
 
@@ -233,8 +256,16 @@ $('#actEdit').addEventListener('click', () => {
   dateIn.type = 'date';
   dateIn.className = 'edit-input';
   dateIn.value = t.date;
-  dateIn.style.marginTop = '6px';
-  body.append(input, dateIn);
+  dateIn.setAttribute('aria-label', 'Fecha');
+  const timeIn = document.createElement('input');
+  timeIn.type = 'time';
+  timeIn.className = 'edit-input';
+  timeIn.value = t.time || '';
+  timeIn.setAttribute('aria-label', 'Hora');
+  const row = document.createElement('div');
+  row.className = 'edit-row';
+  row.append(dateIn, timeIn);
+  body.append(input, row);
   toolbar.hidden = true;
   input.focus();
 
@@ -242,7 +273,7 @@ $('#actEdit').addEventListener('click', () => {
   const finish = (commit) => {
     if (finished) return;
     finished = true;
-    if (commit && input.value.trim()) { t.text = input.value.trim(); t.date = dateIn.value; save(); }
+    if (commit && input.value.trim()) { t.text = input.value.trim(); t.date = dateIn.value; t.time = normTime(timeIn.value); save(); }
     selected.clear();
     render();
   };
@@ -320,6 +351,7 @@ function sanitizeTask(raw) {
     id: typeof raw.id === 'string' && /^[a-z0-9]{1,40}$/i.test(raw.id) ? raw.id : uid(),
     text,
     date: typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : '',
+    time: typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time) ? raw.time : '',
     color: COLORS.includes(raw.color) ? raw.color : '',
     done: raw.done === true,
     created: Number.isFinite(raw.created) ? raw.created : Date.now(),
